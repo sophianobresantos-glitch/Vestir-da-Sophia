@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Jogo de Vestir da Sophia - Barbie Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f9d6e0 0%, #f5b0c5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Quicksand', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+        }
+
+        /* Container principal estilo vitrine */
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255, 245, 250, 0.9);
+            border-radius: 60px 60px 80px 80px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255,255,255,0.8);
+            backdrop-filter: blur(2px);
+            padding: 20px 25px 35px;
+            transition: all 0.2s;
+        }
+
+        /* Título glam */
+        .title-area {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #e84393, #d63384, #b5176b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 3px 3px 12px rgba(0,0,0,0.1);
+            letter-spacing: 2px;
+            font-weight: 800;
+        }
+        .sub {
+            color: #a13e6b;
+            font-weight: 500;
+            background: #fff0f5cc;
+            display: inline-block;
+            padding: 5px 18px;
+            border-radius: 40px;
+            font-size: 1rem;
+        }
+
+        /* layout duas colunas: boneca + armário */
+        .studio-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: center;
+        }
+
+        /* Área da boneca (palco) */
+        .doll-area {
+            flex: 2;
+            min-width: 280px;
+            background: #ffeaf2;
+            border-radius: 70px;
+            box-shadow: inset 0 0 0 3px white, 0 15px 25px rgba(0,0,0,0.15);
+            padding: 20px 15px 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .canvas-wrapper {
+            background: #fce4ec;
+            border-radius: 55px;
+            padding: 12px;
+            box-shadow: inset 0 0 0 2px #fff8, 0 8px 20px rgba(0,0,0,0.1);
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 48px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            background: #fff3f7;
+            cursor: pointer;
+            width: 100%;
+            height: auto;
+        }
+
+        .doll-name {
+            margin-top: 18px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: white;
+            padding: 5px 25px;
+            border-radius: 50px;
+            color: #c2185b;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Painel de roupas e acessórios (armário) */
+        .wardrobe {
+            flex: 3;
+            min-width: 320px;
+            background: rgba(255, 250, 240, 0.85);
+            border-radius: 60px;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.1);
+        }
+
+        .category {
+            margin-bottom: 28px;
+            background: #ffffffcc;
+            border-radius: 48px;
+            padding: 12px 18px;
+            transition: all 0.2s;
+        }
+        .category h3 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-left: 8px;
+            color: #b34180;
+            border-left: 6px solid #f06292;
+        }
+        .items-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: flex-start;
+        }
+        .item-btn {
+            background: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #5e2e48;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: 0.1s linear;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+        .item-btn i {
+            font-style: normal;
+            font-size: 1.2rem;
+        }
+        .item-btn:hover {
+            background: #ffe0f0;
+            transform: scale(0.97);
+            box-shadow: 0 1px 3px black;
+        }
+        .active-item {
+            background: #f06292;
+            color: white;
+            box-shadow: 0 0 0 2px #f8bbd0, 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .reset-btn {
+            background: #ffb6c1;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #601d3e;
+            margin-top: 20px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.1s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .reset-btn:active {
+            transform: scale(0.97);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.8rem;
+            color: #944e6f;
+        }
+
+        @media (max-width: 780px) {
+            .game-container {
+                padding: 15px;
+            }
+            h1 { font-size: 2rem; }
+            .category h3 { font-size: 1.2rem; }
+            .item-btn { padding: 6px 12px; font-size: 0.8rem;}
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="title-area">
+        <h1>✨ Jogo de Vestir da Sophia ✨</h1>
+        <div class="sub">💖 Monte o look perfeito para a Barbie! 💖</div>
+    </div>
+
+    <div class="studio-layout">
+        <!-- Boneca interativa -->
+        <div class="doll-area">
+            <div class="canvas-wrapper">
+                <canvas id="dollCanvas" width="400" height="550" style="width:100%; height:auto; max-width:400px; aspect-ratio:400/550"></canvas>
+            </div>
+            <div class="doll-name">👗 Barbie | Sophia's Style 👠</div>
+        </div>
+
+        <!-- Guarda-roupa -->
+        <div class="wardrobe">
+            <!-- Categoria: Vestidos / Roupa Superior -->
+            <div class="category">
+                <h3>👚 Vestidos & Blusas</h3>
+                <div class="items-grid" id="clothesGrid"></div>
+            </div>
+            <!-- Categoria: Sapatos -->
+            <div class="category">
+                <h3>👠 Sapatos</h3>
+                <div class="items-grid" id="shoesGrid"></div>
+            </div>
+            <!-- Categoria: Acessórios (bolsas, óculos, chapéu etc) -->
+            <div class="category">
+                <h3>💎 Acessórios</h3>
+                <div class="items-grid" id="accessoriesGrid"></div>
+            </div>
+            <button class="reset-btn" id="resetLookBtn">🌸 Remover tudo / Look básico 🌸</button>
+        </div>
+    </div>
+    <footer>🎀 Clique nas peças para vestir a Barbie! Mix & Match infinito. 🎀</footer>
+</div>
+
+<script>
+    (function(){
+        // ----- Referências canvas -----
+        const canvas = document.getElementById('dollCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Dimensões fixas (aumentei altura para incluir pernas)
+        const CW = 400;
+        const CH = 550;
+        canvas.width = CW;
+        canvas.height = CH;
+
+        // ----- ESTADO DO JOGO (roupas atuais) -----
+        let currentClothes = 'vestido_pink';    // vestido padrão
+        let currentShoes = 'sapato_rosa';       // sapato padrão
+        let currentAccessory = 'acess_none';    // nenhum acessório inicialmente
+
+        // ----- DEFINIÇÃO DOS ITENS (roupas, sapatos, acessórios) - CADA ITEM TEM FUNÇÃO DE DESENHO -----
+        // Agora com pernas adicionadas!
+        
+        // ---------- 1. DESENHO BASE (corpo, rosto, cabelo, PERNAS) - SEMPRE igual, a base Barbie ----------
+        function drawBaseBody(){
+            ctx.save();
+            ctx.shadowBlur = 0;
+            
+            // CABELO (estilo longo com ondas)
+            ctx.beginPath();
+            ctx.moveTo(140, 70);
+            ctx.quadraticCurveTo(110, 120, 105, 180);
+            ctx.lineTo(90, 280);
+            ctx.quadraticCurveTo(100, 300, 130, 310);
+            ctx.lineTo(145, 310);
+            ctx.lineTo(145, 180);
+            ctx.fillStyle = "#F7C6C2";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(260, 70);
+            ctx.quadraticCurveTo(290, 120, 295, 180);
+            ctx.lineTo(310, 280);
+            ctx.quadraticCurveTo(300, 300, 270, 310);
+            ctx.lineTo(255, 310);
+            ctx.lineTo(255, 180);
+            ctx.fill();
+            // cabelo principal
+            ctx.fillStyle = "#EFB0A1";
+            ctx.beginPath();
+            ctx.ellipse(200, 85, 65, 70, 0, 0, Math.PI*2);
+            ctx.fill();
+            // franja
+            ctx.fillStyle = "#F2C4B0";
+            ctx.beginPath();
+            ctx.ellipse(200, 78, 55, 35, 0, 0, Math.PI*2);
+            ctx.fill();
+            
+            // Rosto
+            ctx.fillStyle = "#FDD1B0";
+            ctx.beginPath();
+            ctx.ellipse(200, 130, 52, 68, 0, 0, Math.PI*2);
+            ctx.fill();
+            // Olhos grandes (estilo Barbie)
+            ctx.fillStyle = "#2F1B0C";
+            ctx.beginPath();
+            ctx.arc(170, 122, 6, 0, Math.PI*2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(230, 122, 6, 0, Math.PI*2);
+            ctx.fill();
+            ctx.fillStyle = "white";
+            ctx.beginPath();
+            ctx.arc(168, 119, 2, 0, Math.PI*2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(228, 119, 2, 0, Math.PI*2);
+            ctx.fill();
+            // cílios
+            ctx.beginPath();
+            ctx.strokeStyle = "#341A0A";
+            ctx.lineWidth = 1.5;
+            for(let i=0;i<3;i++){
+                ctx.moveTo(164+i*2, 115);
+                ctx.lineTo(160+i*3, 110);
+                ctx.stroke();
+                ctx.moveTo(224+i*2, 115);
+                ctx.lineTo(228+i*2, 110);
+                ctx.stroke();
+            }
+            // boca sorridente
+            ctx.beginPath();
+            ctx.arc(200, 152, 12, 0.05, Math.PI - 0.05);
+            ctx.strokeStyle = "#C75C6E";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.fillStyle = "#E8899E";
+            ctx.beginPath();
+            ctx.arc(200, 152, 9, 0, Math.PI);
+            ctx.fill();
+            // blush
+            ctx.fillStyle = "#FFAFAFaa";
+            ctx.beginPath();
+            ctx.ellipse(150, 140, 9, 6, 0, 0, Math.PI*2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(250, 140, 9, 6, 0, 0, Math.PI*2);
+            ctx.fill();
+            
+            // pescoço e corpo base (ombro)
+            ctx.fillStyle = "#FDD1B0";
+            ctx.beginPath();
+            ctx.rect(175, 170, 50, 45);
+            ctx.fill();
+            // Braços simples
+            ctx.fillStyle = "#FDD1B0";
+            ctx.beginPath();
+            ctx.ellipse(135, 200, 22, 38, -0.3, 0, Math.PI*2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(265, 200, 22, 38, 0.3, 0, Math.PI*2);
+            ctx.fill();
+            
+            // 👇👇👇 PERNAS ADICIONADAS 👇👇👇
+            // Coxas
+            ctx.fillStyle = "#FDD1B0";
+            ctx.beginPath();
+            ctx.ellipse(165, 365, 28, 50, -0.1, 0, Math.PI*2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(235, 365, 28, 50, 0.1, 0, Math.PI*2);
+            ctx.fill();
+            // Canelas / pernas inferiores
+            ctx.beginPath();
+            ctx.ellipse(157, 420, 20, 45, 0, 0, Math.PI*2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(243, 420, 20, 45, 0, 0, Math.PI*2);
+            ctx.fill();
+            // Joelhos leves
+            ctx.fillStyle = "#F5C89C";
+            ctx.beginPath();
+            ctx.ellipse(163, 380, 14, 16, 0, 0, Math.PI*2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(237, 380, 14, 16, 0, 0, Math.PI*2);
+            ctx.fill();
+        }
+        
+        // ----- ROUPAS (Vestidos / camisetas) - agora com comprimento ajustado para cobrir parte das pernas ou não -----
+        const clothesDrawers = {
+            'vestido_pink': (ctx) => {
+                ctx.fillStyle = "#F8BBD9";
+                ctx.beginPath();
+                ctx.moveTo(155, 185);
+                ctx.quadraticCurveTo(200, 190, 245, 185);
+                ctx.lineTo(260, 390);
+                ctx.quadraticCurveTo(200, 415, 140, 390);
+                ctx.fill();
+                ctx.fillStyle = "#F48FB1";
+                ctx.beginPath();
+                ctx.ellipse(200, 270, 48, 96, 0, 0, Math.PI*2);
+                ctx.fill();
+                // laço
+                ctx.fillStyle = "#E91E63";
+                ctx.beginPath();
+                ctx.moveTo(190, 230);
+                ctx.quadraticCurveTo(200, 215, 210, 230);
+                ctx.quadraticCurveTo(200, 245, 190, 230);
+                ctx.fill();
+                // detalhe cintura
+                ctx.fillStyle = "#FF80AB";
+                ctx.beginPath();
+                ctx.ellipse(200, 310, 30, 12, 0, 0, Math.PI*2);
+                ctx.fill();
+            },
+            'vestido_azul': (ctx) => {
+                ctx.fillStyle = "#7ACDF2";
+                ctx.beginPath();
+                ctx.moveTo(150, 185);
+                ctx.quadraticCurveTo(200, 195, 250, 185);
+                ctx.lineTo(262, 395);
+                ctx.quadraticCurveTo(200, 420, 138, 395);
+                ctx.fill();
+                ctx.fillStyle = "#4A9ED9";
+                ctx.beginPath();
+                ctx.ellipse(200, 280, 52, 90, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "white";
+                ctx.beginPath();
+                ctx.ellipse(200, 250, 16, 19, 0, 0, Math.PI*2);
+                ctx.fill();
+                // saia rodada
+                ctx.fillStyle = "#1E88E5";
+                ctx.beginPath();
+                ctx.moveTo(145, 350);
+                ctx.quadraticCurveTo(200, 380, 255, 350);
+                ctx.lineTo(262, 395);
+                ctx.quadraticCurveTo(200, 420, 138, 395);
+                ctx.fill();
+            },
+            'vestido_dourado': (ctx) => {
+                ctx.fillStyle = "#FDE16D";
+                ctx.beginPath();
+                ctx.moveTo(148, 180);
+                ctx.quadraticCurveTo(200, 190, 252, 180);
+                ctx.lineTo(265, 400);
+                ctx.quadraticCurveTo(200, 428, 135, 400);
+                ctx.fill();
+                ctx.fillStyle = "#E5B83C";
+                for(let i=0;i<16;i++){
+                    ctx.beginPath();
+                    ctx.ellipse(165 + i*5, 290 + (i%4)*18, 4, 7, 0.2, 0, Math.PI*2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = "#FFD966";
+                ctx.beginPath();
+                ctx.ellipse(200, 320, 40, 18, 0, 0, Math.PI*2);
+                ctx.fill();
+            },
+            'blusa_cowboy': (ctx) => {
+                ctx.fillStyle = "#C7B198";
+                ctx.fillRect(150, 185, 100, 95);
+                ctx.fillStyle = "#A17C5B";
+                ctx.fillRect(150, 240, 100, 28);
+                ctx.fillStyle = "#D6B08C";
+                ctx.beginPath();
+                ctx.moveTo(155, 185);
+                ctx.lineTo(245, 185);
+                ctx.lineTo(240, 205);
+                ctx.lineTo(160, 205);
+                ctx.fill();
+                // calça jeans (para combinar com blusa)
+                ctx.fillStyle = "#5D8AA8";
+                ctx.fillRect(148, 278, 104, 100);
+                ctx.fillStyle = "#4A7A9C";
+                ctx.fillRect(148, 340, 104, 38);
+                // cinto
+                ctx.fillStyle = "#8B5A2B";
+                ctx.fillRect(148, 330, 104, 12);
+            }
+        };
+        
+        // ----- SAPATOS (desenhados na parte inferior das pernas) -----
+        const shoesDrawers = {
+            'sapato_rosa': (ctx) => {
+                ctx.fillStyle = "#F06292";
+                ctx.beginPath();
+                ctx.ellipse(148, 478, 24, 14, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(252, 478, 24, 14, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "#D81B60";
+                ctx.beginPath();
+                ctx.ellipse(148, 484, 16, 9, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(252, 484, 16, 9, 0, 0, Math.PI*2);
+                ctx.fill();
+            },
+            'sapato_azul': (ctx) => {
+                ctx.fillStyle = "#64B5F6";
+                ctx.beginPath();
+                ctx.ellipse(148, 475, 25, 15, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(252, 475, 25, 15, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "#1E88E5";
+                ctx.beginPath();
+                ctx.ellipse(144, 482, 12, 8, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(256, 482, 12, 8, 0, 0, Math.PI*2);
+                ctx.fill();
+            },
+            'botas_pretas': (ctx) => {
+                ctx.fillStyle = "#3E2723";
+                ctx.fillRect(128, 445, 42, 45);
+                ctx.fillRect(230, 445, 42, 45);
+                ctx.fillStyle = "#5D4037";
+                ctx.fillRect(126, 480, 48, 18);
+                ctx.fillRect(226, 480, 48, 18);
+                // detalhes botas
+                ctx.fillStyle = "#795548";
+                ctx.fillRect(130, 455, 38, 10);
+                ctx.fillRect(232, 455, 38, 10);
+            },
+            'sapatilha_dourada': (ctx) => {
+                ctx.fillStyle = "#FFD966";
+                ctx.beginPath();
+                ctx.ellipse(148, 480, 22, 12, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(252, 480, 22, 12, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "#E6B422";
+                ctx.beginPath();
+                ctx.ellipse(148, 486, 12, 7, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(252, 486, 12, 7, 0, 0, Math.PI*2);
+                ctx.fill();
+                // tiras
+                ctx.beginPath();
+                ctx.moveTo(140, 473);
+                ctx.lineTo(156, 473);
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = "#C9A03D";
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(244, 473);
+                ctx.lineTo(260, 473);
+                ctx.stroke();
+            }
+        };
+        
+        // ----- ACESSÓRIOS (desenhos extras tipo bolsa, chapéu, óculos) -----
+        const accessoryDrawers = {
+            'acess_none': (ctx) => { /* nada */ },
+            'bolsa_brilho': (ctx) => {
+                ctx.fillStyle = "#FFB6C1";
+                ctx.shadowBlur = 4;
+                ctx.beginPath();
+                ctx.ellipse(305, 255, 24, 28, -0.3, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "#FF69B4";
+                ctx.beginPath();
+                ctx.rect(302, 238, 12, 14);
+                ctx.fill();
+                ctx.fillStyle = "Gold";
+                ctx.beginPath();
+                ctx.ellipse(310, 250, 6, 7, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            },
+            'chapeu_pink': (ctx) => {
+                ctx.fillStyle = "#EAA5BB";
+                ctx.beginPath();
+                ctx.ellipse(200, 52, 58, 30, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "#D97096";
+                ctx.beginPath();
+                ctx.ellipse(200, 42, 44, 20, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "white";
+                ctx.beginPath();
+                ctx.ellipse(200, 36, 22, 10, 0, 0, Math.PI*2);
+                ctx.fill();
+                // laço no chapéu
+                ctx.fillStyle = "#FF4081";
+                ctx.beginPath();
+                ctx.moveTo(185, 50);
+                ctx.quadraticCurveTo(200, 42, 215, 50);
+                ctx.quadraticCurveTo(200, 60, 185, 50);
+                ctx.fill();
+            },
+            'oculos_sol': (ctx) => {
+                ctx.fillStyle = "#212121";
+                ctx.beginPath();
+                ctx.ellipse(165, 118, 16, 12, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(235, 118, 16, 12, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(181, 116);
+                ctx.lineTo(219, 116);
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = "#111";
+                ctx.stroke();
+                ctx.fillStyle = "#FFF0F5";
+                ctx.beginPath();
+                ctx.ellipse(165, 118, 7, 7, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(235, 118, 7, 7, 0, 0, Math.PI*2);
+                ctx.fill();
+                // armação brilhante
+                ctx.strokeStyle = "#FFD700";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(165, 118, 16, 12, 0, 0, Math.PI*2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(235, 118, 16, 12, 0, 0, Math.PI*2);
+                ctx.stroke();
+            },
+            'pulseira_estrela': (ctx) => {
+                ctx.fillStyle = "#FFD966";
+                for(let i=0;i<4;i++){
+                    ctx.beginPath();
+                    ctx.ellipse(133 + i*7, 235, 5, 7, 0.2, 0, Math.PI*2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(258 + i*6, 235, 5, 7, -0.2, 0, Math.PI*2);
+                    ctx.fill();
+                }
+                // estrelinhas
+                ctx.fillStyle = "#FFB347";
+                for(let i=0;i<2;i++){
+                    ctx.beginPath();
+                    ctx.moveTo(130 + i*15, 228);
+                    ctx.lineTo(133 + i*15, 222);
+                    ctx.lineTo(136 + i*15, 228);
+                    ctx.fill();
+                }
+            }
+        };
+        
+        // Categorias
+        const clothesKeys = ['vestido_pink', 'vestido_azul', 'vestido_dourado', 'blusa_cowboy'];
+        const shoesKeys = ['sapato_rosa', 'sapato_azul', 'botas_pretas', 'sapatilha_dourada'];
+        const accessoryKeys = ['acess_none', 'bolsa_brilho', 'chapeu_pink', 'oculos_sol', 'pulseira_estrela'];
+        
+        // Função principal de desenho (renderiza tudo)
+        function renderDoll() {
+            ctx.clearRect(0, 0, CW, CH);
+            drawBaseBody();
+            // desenhar roupa atual
+            if(clothesDrawers[currentClothes]) clothesDrawers[currentClothes](ctx);
+            else clothesDrawers['vestido_pink'](ctx);
+            // desenhar sapatos
+            if(shoesDrawers[currentShoes]) shoesDrawers[currentShoes](ctx);
+            else shoesDrawers['sapato_rosa'](ctx);
+            // acessórios
+            if(accessoryDrawers[currentAccessory]) accessoryDrawers[currentAccessory](ctx);
+            else accessoryDrawers['acess_none'](ctx);
+            
+            ctx.shadowBlur = 0;
+        }
+        
+        // ----- FUNÇÕES DE INTERFACE E ATUALIZAÇÃO DOS BOTÕES -----
+        function buildUI() {
+            const clothesContainer = document.getElementById('clothesGrid');
+            const shoesContainer = document.getElementById('shoesGrid');
+            const accessoriesContainer = document.getElementById('accessoriesGrid');
+            
+            // MAPEAMENTO DE NOMES AMIGÁVEIS
+            const clothesNames = {
+                'vestido_pink': '🌸 Vestido Rosa', 'vestido_azul': '💙 Vestido Azul', 
+                'vestido_dourado': '⭐ Vestido Dourado', 'blusa_cowboy': '🤠 Conjunto Country'
+            };
+            const shoesNames = {
+                'sapato_rosa': '👡 Sapato Rosa', 'sapato_azul': '👟 Sapato Azul',
+                'botas_pretas': '👢 Botas Pretas', 'sapatilha_dourada': '👠 Sapatilha Dourada'
+            };
+            const accessoryNames = {
+                'acess_none': '🚫 Nenhum', 'bolsa_brilho': '👜 Bolsa Glam', 
+                'chapeu_pink': '👒 Chapéu Rosa', 'oculos_sol': '🕶️ Óculos Solar', 
+                'pulseira_estrela': '✨ Pulseira Star'
+            };
+            
+            function createButton(itemKey, category, nameMap, currentGetter, setterFunc) {
+                const btn = document.createElement('button');
+                btn.className = 'item-btn';
+                let displayName = nameMap[itemKey] || itemKey;
+                btn.innerHTML = `<i>✨</i> ${displayName}`;
+                if(currentGetter() === itemKey) btn.classList.add('active-item');
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    setterFunc(itemKey);
+                    document.querySelectorAll(`#${category}Grid .item-btn`).forEach(bt => bt.classList.remove('active-item'));
+                    btn.classList.add('active-item');
+                    renderDoll();
+                });
+                return btn;
+            }
+            
+            clothesContainer.innerHTML = '';
+            shoesContainer.innerHTML = '';
+            accessoriesContainer.innerHTML = '';
+            
+            clothesKeys.forEach(key => {
+                const btn = createButton(key, 'clothes', clothesNames, ()=>currentClothes, (val)=>{currentClothes=val;});
+                clothesContainer.appendChild(btn);
+            });
+            shoesKeys.forEach(key => {
+                const btn = createButton(key, 'shoes', shoesNames, ()=>currentShoes, (val)=>{currentShoes=val;});
+                shoesContainer.appendChild(btn);
+            });
+            accessoryKeys.forEach(key => {
+                const btn = createButton(key, 'accessories', accessoryNames, ()=>currentAccessory, (val)=>{currentAccessory=val;});
+                accessoriesContainer.appendChild(btn);
+            });
+            
+            const resetBtn = document.getElementById('resetLookBtn');
+            resetBtn.addEventListener('click', () => {
+                currentClothes = 'vestido_pink';
+                currentShoes = 'sapato_rosa';
+                currentAccessory = 'acess_none';
+                document.querySelectorAll('#clothesGrid .item-btn').forEach(btn => btn.classList.remove('active-item'));
+                document.querySelectorAll('#shoesGrid .item-btn').forEach(btn => btn.classList.remove('active-item'));
+                document.querySelectorAll('#accessoriesGrid .item-btn').forEach(btn => btn.classList.remove('active-item'));
+                const defaultClothesBtn = Array.from(clothesContainer.children).find(btn => btn.innerText.includes('Vestido Rosa'));
+                if(defaultClothesBtn) defaultClothesBtn.classList.add('active-item');
+                const defaultShoesBtn = Array.from(shoesContainer.children).find(btn => btn.innerText.includes('Sapato Rosa'));
+                if(defaultShoesBtn) defaultShoesBtn.classList.add('active-item');
+                const noneAccBtn = Array.from(accessoriesContainer.children).find(btn => btn.innerText.includes('Nenhum'));
+                if(noneAccBtn) noneAccBtn.classList.add('active-item');
+                renderDoll();
+            });
+        }
+        
+        function init() {
+            buildUI();
+            renderDoll();
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
